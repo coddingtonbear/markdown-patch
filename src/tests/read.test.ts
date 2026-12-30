@@ -43,6 +43,23 @@ describe("readTarget", () => {
     }
   });
 
+  test.each([
+    "- one\n- two\n\n- three",
+    "- one\n\n- two\n  - child a\n  - child b",
+    "- one\n\n  A second paragraph.",
+  ])("an isolated id after a loose list targets the whole list: %s", (list) => {
+    const doc = `## Section\n\n${list}\n\n^list1\n`;
+    const target = { targetType: "block", target: "list1" } as const;
+    expect(readTarget(doc, target)).toEqual({ kind: "block", content: list });
+    const result = patch(doc, {
+      ...target,
+      operation: "replace",
+      scope: "content",
+      content: "- new",
+    });
+    expect(result.document).toBe("## Section\n\n- new\n\n^list1\n");
+  });
+
   test("a block id yields its text", () => {
     const result = readTarget(DOC, { targetType: "block", target: "thesis" });
     expect(result.kind).toBe("block");
