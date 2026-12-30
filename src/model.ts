@@ -451,7 +451,11 @@ const findBlocks = (
           }
         }
       } else if (token.type === "list") {
+        // Loose items contain paragraphs. Visit their ids, but keep an
+        // isolated id after the list attached to the list as a whole.
+        const listTarget = lastIsolatedTarget;
         childFloor = walk((token as marked.Tokens.List).items, childFloor);
+        lastIsolatedTarget = listTarget;
       } else {
         const children = (token as { tokens?: marked.Token[] }).tokens;
         if (children) {
